@@ -1,0 +1,1 @@
+{"uuid": "35fa641d-c779-4241-ae38-461370676205", "befores": [{"name": "register_and_clean_courier", "status": "passed", "start": 1783943169569, "stop": 1783943169569}], "afters": [{"name": "register_and_clean_courier::0", "status": "passed", "start": 1783943169611, "stop": 1783943169611}], "start": 1783943169569, "stop": 1783943169611}

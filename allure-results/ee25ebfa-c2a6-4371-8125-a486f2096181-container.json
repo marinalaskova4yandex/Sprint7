@@ -1,0 +1,1 @@
+{"uuid": "0dba4ad8-a09f-4499-bd06-b04ac5a25b6b", "befores": [{"name": "generate_courier_data", "status": "passed", "steps": [{"name": "Генерация уникальных данных курьера", "status": "passed", "start": 1783943169546, "stop": 1783943169546}], "start": 1783943169546, "stop": 1783943169546}], "start": 1783943169546, "stop": 1783943169564}
