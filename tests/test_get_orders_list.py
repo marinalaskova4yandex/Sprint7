@@ -7,7 +7,7 @@ from urls import Endpoints
 @allure.feature("Ручка /api/v1/orders")
 class TestGetOrdersList:
 
-    @allure.story("Получение списка заказов")
+    @allure.title("Получение списка заказов")
     @allure.description("Проверяем, что GET-запрос возвращает статус 200, а тело ответа содержит список заказов")
     def test_get_orders_list_success(self, http_session):
         

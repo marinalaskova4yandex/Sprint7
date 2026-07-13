@@ -1,10 +1,11 @@
 import pytest
 import requests
-import random
-import string
 import allure
 import json
+import random
+import string
 from urls import Endpoints
+from new_user import register_new_courier_and_return_login_password
 
 @pytest.fixture
 def http_session():
@@ -14,47 +15,37 @@ def http_session():
     session.close()
 
 @pytest.fixture
-def generate_courier_data():
-    """Возвращает функцию генерации уникальных данных курьера"""
-    with allure.step("Генерация уникальных данных курьера"):
-        def _generate():
-            suffix = ''.join(random.choices(string.ascii_lowercase + string.digits, k=5))
-            return {
-                "login": f"lilu_{suffix}",
-                "password": "12345",
-                "firstName": "lilu"
-            }
-        return _generate
+def courier_data():
+    """Фикстура возвращает сырой словарь с уникальными данными (без вызовов функций в тесте)"""
+    suffix = ''.join(random.choices(string.ascii_lowercase + string.digits, k=5))
+    return {
+        "login": f"lilu_{suffix}",
+        "password": "12345",
+        "firstName": "lilu"
+    }
 
 @pytest.fixture
-def register_and_clean_courier(http_session):
-    """Регистрирует курьера и гарантирует его удаление из БД после теста"""
-    couriers_to_delete = []
+def registered_courier(http_session):
+    """Фикстура вызывает внешний метод регистрации курьера, 
+    передает его данные в тест и автоматически удаляет его после теста"""
+    with allure.step("Подготовка: Регистрация нового курьера через внешний хелпер"):
+        courier_list = register_new_courier_and_return_login_password()
+        
+        # Исправлено: берём элементы строго по их индексам из возвращаемого списка
+        courier_dict = {
+            "login": courier_list[0],
+            "password": courier_list[1],
+            "firstName": courier_list[2]
+        }
+    
+    yield courier_dict
 
-    def _register(data):
-        with allure.step(f"POST запрос на создание курьера: {Endpoints.COURIER_CREATE}"):
-            response = http_session.post(Endpoints.COURIER_CREATE, json=data)
-            allure.attach(json.dumps(data, indent=2), "Тело запроса (Request)", allure.attachment_type.JSON)
-            allure.attach(f"Статус: {response.status_code}\nТело: {response.text}", "Ответ сервера (Response)", allure.attachment_type.TEXT)
-            if response.status_code == 201:
-                couriers_to_delete.append(data)
-            return response
-
-    yield _register
-
-    # Очистка базы данных (Teardown)
-    for courier in couriers_to_delete:
-        with allure.step(f"Очистка: Удаление курьера {courier['login']}"):
-            login_res = http_session.post(Endpoints.COURIER_LOGIN, json={"login": courier["login"], "password": courier["password"]})
-            if login_res.status_code == 200:
-                courier_id = login_res.json().get("id")
-                http_session.delete(f"{Endpoints.COURIER_CREATE}/{courier_id}")
-
-# --- ДОБАВЛЕННАЯ ФИКСТУРА ДЛЯ ТЕСТОВ АВТОРИЗАЦИИ ---
-@pytest.fixture
-def registered_courier_data(generate_courier_data, register_and_clean_courier):
-    """Создает курьера перед тестом и возвращает его валидные данные (логин и пароль)"""
-    with allure.step("Подготовка: Создание курьера для теста авторизации"):
-        data = generate_courier_data()
-        register_and_clean_courier(data)
-        return data
+    # Очистка базы данных Самоката после завершения теста (Teardown)
+    with allure.step(f"Очистка: Удаление курьера {courier_dict['login']}"):
+        login_res = http_session.post(Endpoints.COURIER_LOGIN, json={
+            "login": courier_dict["login"], 
+            "password": courier_dict["password"]
+        })
+        if login_res.status_code == 200:
+            courier_id = login_res.json().get("id")
+            http_session.delete(f"{Endpoints.COURIER_CREATE}/{courier_id}")

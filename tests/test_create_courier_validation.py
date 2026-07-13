@@ -7,41 +7,39 @@ from urls import Endpoints
 @allure.feature("Валидация полей")
 class TestCourierCreationValidation:
 
-    @allure.story("Создание курьера без логина")
-    def test_create_courier_without_login_error(self, http_session, generate_courier_data):
-        data = generate_courier_data()
-        data.pop("login")
+    @allure.title("Создание курьера без логина") 
+    def test_create_courier_without_login_error(self, http_session, courier_data):
+        courier_data.pop("login")
         
-        with allure.step(f"POST запрос на создание без логина"):
-            response = http_session.post(Endpoints.COURIER_CREATE, json=data)
-            allure.attach(json.dumps(data), "Request JSON", allure.attachment_type.JSON)
+        with allure.step("POST запрос на создание без логина"):
+            response = http_session.post(Endpoints.COURIER_CREATE, json=courier_data)
+            allure.attach(json.dumps(courier_data), "Request JSON", allure.attachment_type.JSON)
             allure.attach(response.text, "Response JSON", allure.attachment_type.JSON)
-        
+            
         with allure.step("Проверка ошибки 400 и сообщения о недостатке данных"):
             assert response.status_code == 400
             assert response.json()["message"] == "Недостаточно данных для создания учетной записи"
 
-    @allure.story("Создание курьера без пароля")
-    def test_create_courier_without_password_error(self, http_session, generate_courier_data):
-        data = generate_courier_data()
-        data.pop("password")
+    @allure.title("Создание курьера без пароля")
+    def test_create_courier_without_password_error(self, http_session, courier_data):
+        courier_data.pop("password")
         
-        with allure.step(f"POST запрос на создание без пароля"):
-            response = http_session.post(Endpoints.COURIER_CREATE, json=data)
-            allure.attach(json.dumps(data), "Request JSON", allure.attachment_type.JSON)
+        with allure.step("POST запрос на создание без пароля"):
+            response = http_session.post(Endpoints.COURIER_CREATE, json=courier_data)
+            allure.attach(json.dumps(courier_data), "Request JSON", allure.attachment_type.JSON)
             allure.attach(response.text, "Response JSON", allure.attachment_type.JSON)
-        
+            
         with allure.step("Проверка ошибки 400 и сообщения о недостатке данных"):
             assert response.status_code == 400
             assert response.json()["message"] == "Недостаточно данных для создания учетной записи"
 
-    @allure.story("Создание курьера без необязательного поля firstName")
-    def test_create_courier_without_firstname_success(self, generate_courier_data, register_and_clean_courier):
-        data = generate_courier_data()
-        data.pop("firstName")
+    @allure.title("Создание курьера без необязательного поля firstName")
+    def test_create_courier_without_firstname_success(self, http_session, courier_data):
+        courier_data.pop("firstName")
         
-        response = register_and_clean_courier(data)
-        
+        with allure.step("POST запрос на создание без имени"):
+            response = http_session.post(Endpoints.COURIER_CREATE, json=courier_data)
+            
         with allure.step("Проверка успешного создания курьера без имени"):
             assert response.status_code == 201
             assert response.json() == {"ok": True}

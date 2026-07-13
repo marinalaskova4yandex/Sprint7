@@ -8,7 +8,7 @@ from urls import Endpoints
 @allure.feature("Ручка /api/v1/orders")
 class TestCreateOrder:
 
-    @allure.story("Создание заказа с различными вариациями цветов самоката")
+    @allure.title("Создание заказа с различными вариациями цветов самоката")
     @allure.description(
         "Проверяем параметризацию цветов: "
         "только BLACK, только GREY, оба цвета вместе, а также создание заказа без указания цвета. "
