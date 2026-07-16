@@ -1,0 +1,21 @@
+# Кэш Python и скомпилированные файлы
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+
+# Логи покрытия кода (если используется pytest-cov)
+.coverage
+htmlcov/
+
+# Виртуальные окружения (venv)
+venv/
+.venv/
+env/
+
+# Настройки сред разработки (PyCharm, VS Code)
+.idea/
+.vscode/
+*.suo
+*.swp

@@ -1,0 +1,13 @@
+{
+  "firstName": "Lilu",
+  "lastName": "Scooterone",
+  "address": "Центральная ул., д. 42",
+  "metroStation": 4,
+  "phone": "+7 999 123 45 67",
+  "rentTime": 5,
+  "deliveryDate": "2026-08-12",
+  "comment": "Жду у подъезда",
+  "color": [
+    "BLACK"
+  ]
+}
